@@ -26,6 +26,12 @@ from .ai_schemas import (
     CertificationEntry,
     ResumeExtractionRequest,
     ResumeExtractionResponse,
+    # Day 3 - Job Analysis
+    JobSkillEvidence,
+    JobEducationRequirement,
+    JobExperienceRequirement,
+    JobResponsibility,
+    JobQualification,
 )
 
 __all__ = [
@@ -54,4 +60,10 @@ __all__ = [
     "CertificationEntry",
     "ResumeExtractionRequest",
     "ResumeExtractionResponse",
+    # Day 3 - Job Analysis
+    "JobSkillEvidence",
+    "JobEducationRequirement",
+    "JobExperienceRequirement",
+    "JobResponsibility",
+    "JobQualification",
 ]

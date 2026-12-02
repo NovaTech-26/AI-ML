@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ai.services.ai_service import AIService
 from ai.services.resume_extractor import extract_resume_information
+from ai.services.job_analyzer import analyze_job_description
 from ai.config import ai_settings
 
 def run_integration_demo():
@@ -261,6 +262,174 @@ Credential ID: AWS-CSAA-12345678
 
                     extraction_or = extract_resume_information(resume_text, provider_override="openrouter")
                     print(f"-> Technical Skills (OpenRouter): {len(extraction_or.technical_skills)} extracted")
+
+                # ===== DAY 3: Job Description Analysis =====
+                print("\n[8] Testing Day 3: Job Description Analysis (Default: Gemini)...")
+
+                # Mock job description analysis response
+                mock_job_analysis_response = {
+                    "job_title": "Senior Software Engineer - Backend",
+                    "required_technical_skills": [
+                        {"skill_name": "Python", "evidence": "Expert proficiency in Python (FastAPI, Django)", "is_required": True, "category": "technical"},
+                        {"skill_name": "FastAPI", "evidence": "Expert proficiency in Python (FastAPI, Django)", "is_required": True, "category": "technical"},
+                        {"skill_name": "PostgreSQL", "evidence": "Expert proficiency in Python (FastAPI, Django) and PostgreSQL", "is_required": True, "category": "technical"},
+                        {"skill_name": "Docker", "evidence": "Strong experience with Docker and Kubernetes", "is_required": True, "category": "tool"},
+                        {"skill_name": "Kubernetes", "evidence": "Strong experience with Docker and Kubernetes", "is_required": True, "category": "tool"},
+                    ],
+                    "preferred_technical_skills": [
+                        {"skill_name": "GraphQL", "evidence": "Experience with GraphQL and gRPC", "is_required": False, "category": "technical"},
+                        {"skill_name": "Redis", "evidence": "Familiarity with Redis, Elasticsearch", "is_required": False, "category": "technical"},
+                    ],
+                    "soft_skills": [
+                        {"skill_name": "Problem solving", "evidence": "Excellent problem-solving and communication skills", "is_required": True, "category": "soft"},
+                        {"skill_name": "Communication", "evidence": "Excellent problem-solving and communication skills", "is_required": True, "category": "soft"},
+                    ],
+                    "education_requirements": [
+                        {
+                            "degree": "Bachelor's degree in Computer Science or related field",
+                            "is_required": True,
+                            "field_of_study": "Computer Science",
+                            "evidence": "Bachelor's degree in Computer Science or related field"
+                        },
+                        {
+                            "degree": "Master's degree in Computer Science",
+                            "is_required": False,
+                            "field_of_study": "Computer Science",
+                            "evidence": "Master's degree in Computer Science"
+                        }
+                    ],
+                    "experience_requirements": [
+                        {
+                            "years_required": 5,
+                            "years_preferred": None,
+                            "is_required": True,
+                            "description": "5+ years of professional software development experience",
+                            "evidence": "5+ years of professional software development experience"
+                        }
+                    ],
+                    "responsibilities": [
+                        {
+                            "description": "Design and develop scalable backend services using Python/FastAPI",
+                            "evidence": "Design and develop scalable backend services using Python/FastAPI",
+                            "category": "technical"
+                        },
+                        {
+                            "description": "Mentor and conduct code reviews for junior team members",
+                            "evidence": "Mentor and conduct code reviews for junior team members",
+                            "category": "leadership"
+                        }
+                    ],
+                    "tools_technologies": [
+                        {"skill_name": "Python", "evidence": "Languages: Python, SQL, TypeScript", "is_required": True, "category": "technical"},
+                        {"skill_name": "Docker", "evidence": "Infrastructure: Docker, Kubernetes, AWS", "is_required": True, "category": "tool"},
+                        {"skill_name": "AWS", "evidence": "Infrastructure: Docker, Kubernetes, AWS", "is_required": True, "category": "tool"},
+                    ],
+                    "important_qualifications": [
+                        {
+                            "name": "AWS Certified Solutions Architect",
+                            "is_required": False,
+                            "evidence": "AWS Certified Solutions Architect"
+                        }
+                    ],
+                    "missing_information": ["Salary range", "Remote work policy"],
+                    "analysis_notes": "Comprehensive job description with clear required and preferred sections."
+                }
+
+                job_description_text = """Senior Software Engineer - Backend
+TechCorp Inc.
+
+ABOUT THE ROLE
+We are looking for a Senior Software Engineer to join our backend team building scalable microservices
+for our AI-powered career platform. You will design and implement high-performance APIs, optimize
+database performance, and mentor junior engineers.
+
+REQUIRED QUALIFICATIONS
+- Bachelor's degree in Computer Science or related field
+- 5+ years of professional software development experience
+- Expert proficiency in Python (FastAPI, Django) and PostgreSQL
+- Strong experience with Docker and Kubernetes
+- Proven track record of building RESTful APIs and microservices architecture
+- Experience with AWS (EC2, S3, Lambda, RDS)
+- Excellent problem-solving and communication skills
+
+PREFERRED QUALIFICATIONS
+- Master's degree in Computer Science
+- Experience with GraphQL and gRPC
+- Familiarity with Redis, Elasticsearch, and message queues (Kafka/RabbitMQ)
+- Experience with CI/CD pipelines (GitHub Actions, GitLab CI)
+- Previous experience in EdTech or HR Tech domain
+- AWS Certified Solutions Architect
+
+RESPONSIBILITIES
+- Design and develop scalable backend services using Python/FastAPI
+- Optimize database queries and improve API performance
+- Implement automated testing and deployment pipelines
+- Mentor and conduct code reviews for junior team members
+- Collaborate with frontend and ML teams to integrate AI features
+- Participate in on-call rotation for production systems
+
+TOOLS & TECHNOLOGIES
+- Languages: Python, SQL, TypeScript
+- Frameworks: FastAPI, Django, SQLAlchemy
+- Infrastructure: Docker, Kubernetes, AWS, Terraform
+- Databases: PostgreSQL, Redis
+- Monitoring: Prometheus, Grafana, Datadog
+- Version Control: Git, GitHub"""
+
+                with patch("ai.providers.gemini_provider.genai.Client") as mock_genai_client:
+                    mock_client = MagicMock()
+                    mock_response = MagicMock()
+                    mock_response.text = json.dumps(mock_job_analysis_response)
+                    mock_client.models.generate_content.return_value = mock_response
+                    mock_genai_client.return_value = mock_client
+
+                    job_analysis = analyze_job_description(job_description_text)
+                    print(f"-> Job Title: {job_analysis.job_title}")
+                    print(f"-> Required Technical Skills: {len(job_analysis.required_technical_skills)} extracted")
+                    for s in job_analysis.required_technical_skills[:3]:
+                        print(f"    - {s.skill_name} (required: {s.is_required}, evidence: {s.evidence[:50]}...)")
+                    print(f"-> Preferred Technical Skills: {len(job_analysis.preferred_technical_skills)} extracted")
+                    for s in job_analysis.preferred_technical_skills:
+                        print(f"    - {s.skill_name} (required: {s.is_required})")
+                    print(f"-> Soft Skills: {len(job_analysis.soft_skills)} extracted")
+                    print(f"-> Education Requirements: {len(job_analysis.education_requirements)} entries")
+                    for edu in job_analysis.education_requirements:
+                        print(f"    - {edu.degree} (required: {edu.is_required})")
+                    print(f"-> Experience Requirements: {len(job_analysis.experience_requirements)} entries")
+                    for exp in job_analysis.experience_requirements:
+                        print(f"    - {exp.years_required} years required")
+                    print(f"-> Responsibilities: {len(job_analysis.responsibilities)} entries")
+                    print(f"-> Tools & Technologies: {len(job_analysis.tools_technologies)} extracted")
+                    print(f"-> Important Qualifications: {len(job_analysis.important_qualifications)} entries")
+                    print(f"-> Missing Info: {job_analysis.missing_information}")
+
+                # Test with explicit provider overrides for Day 3
+                print("\n[9] Testing Day 3: Job Analysis with Groq Override...")
+                with patch("ai.providers.groq_provider.Groq") as mock_groq:
+                    mock_groq_client = MagicMock()
+                    mock_groq_resp = MagicMock()
+                    mock_groq_choice = MagicMock()
+                    mock_groq_choice.message.content = json.dumps(mock_job_analysis_response)
+                    mock_groq_resp.choices = [mock_groq_choice]
+                    mock_groq_client.chat.completions.create.return_value = mock_groq_resp
+                    mock_groq.return_value = mock_groq_client
+
+                    job_analysis_groq = analyze_job_description(job_description_text, provider_override="groq")
+                    print(f"-> Job Title (Groq): {job_analysis_groq.job_title}")
+                    print(f"-> Required Skills (Groq): {len(job_analysis_groq.required_technical_skills)} extracted")
+
+                print("\n[10] Testing Day 3: Job Analysis with OpenRouter Override...")
+                with patch("ai.providers.openrouter_provider.httpx.Client") as mock_httpx:
+                    mock_httpx_client = MagicMock()
+                    mock_httpx_resp = MagicMock()
+                    mock_httpx_resp.status_code = 200
+                    mock_httpx_resp.json.return_value = {"choices": [{"message": {"content": json.dumps(mock_job_analysis_response)}}]}
+                    mock_httpx_client.post.return_value = mock_httpx_resp
+                    mock_httpx.return_value.__enter__.return_value = mock_httpx_client
+
+                    job_analysis_or = analyze_job_description(job_description_text, provider_override="openrouter")
+                    print(f"-> Job Title (OpenRouter): {job_analysis_or.job_title}")
+                    print(f"-> Required Skills (OpenRouter): {len(job_analysis_or.required_technical_skills)} extracted")
 
                 print("\n=== Integration Demo Completed Successfully! ===")
                 print("Note: All tests used mocked API responses. Configure real API keys in .env for live testing.")
