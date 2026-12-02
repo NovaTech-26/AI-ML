@@ -1,48 +1,78 @@
-# Skillora – AI/ML
+# Skillora AI/ML Module
 
-### Beyond the Resume. Ready for the Real World.
+Cloud AI provider integration for Skillora Career Readiness Platform.
 
-This repository contains the Artificial Intelligence and Machine Learning components developed for **Skillora**, an AI-powered career readiness platform.
+## Overview
 
-## Project Overview
+This package provides a unified interface for cloud LLM providers:
+- **Google Gemini** (Primary default - `gemini-2.5-flash`)
+- **Groq** (Alternative - `llama-3.3-70b-versatile`)
+- **OpenRouter** (Alternative - `anthropic/claude-3.5-sonnet`)
 
-Skillora helps students and job seekers understand their skills, identify career gaps, prepare for interviews, and build personalised learning roadmaps.
+## Features
 
-## AI Features
+- Zero local LLM dependencies (no Ollama)
+- Common provider interface (`BaseProvider`)
+- Strict error handling (6 custom exception types)
+- No silent fallback - providers must be explicitly configured
+- Comprehensive test suite with mocked responses
+- 7 high-level AI services for resume analysis, job matching, interview prep, etc.
 
-- **Resume Analysis** – Analyse resumes and extract meaningful insights.
-- **Job Description Analysis** – Understand job requirements.
-- **Skill Matching** – Identify matching skills and missing skills.
-- **Career Readiness Evaluation** – Assess preparation for career opportunities.
-- **Learning Roadmap Generation** – Generate personalised learning plans.
-- **Interview Question Generation** – Create relevant interview questions.
-- **Interview Answer Evaluation** – Evaluate answers and provide feedback.
+## Installation
 
-## AI Architecture
+```bash
+pip install git+https://github.com/NovaTech-26/AI-ML.git@v0.1.0
+```
 
-The AI module uses a cloud-based provider architecture.
+Or for development:
+```bash
+git clone https://github.com/NovaTech-26/AI-ML.git
+cd AI-ML
+pip install -e .
+```
 
-- Google Gemini – Primary AI provider.
-- Groq – Alternative AI provider.
-- OpenRouter – Alternative AI provider.
+## Quick Start
 
-Provider selection and model configuration are managed through environment variables.
+```python
+from ai.services.ai_service import AIService
 
-## Tech Stack
+# Uses default provider (Gemini) from AI_PROVIDER=gemini
+result = AIService.analyze_resume(resume_text="...")
 
-- Python
-- Google Gemini API
-- Groq API
-- OpenRouter API
-- FastAPI integration
-- Pytest
+# Override per-request
+result = AIService.analyze_resume(resume_text="...", provider_override="groq")
+```
 
-## Security
+## Configuration
 
-API keys and sensitive credentials must remain in backend environment variables (`.env`). Never commit secrets to GitHub.
+Create a `.env` file with your API keys:
 
-## Project
+```env
+AI_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_key
+GROQ_API_KEY=your_groq_key          # optional
+OPENROUTER_API_KEY=your_openrouter_key  # optional
 
-**Skillora – AI-powered Career Readiness Platform**
+GEMINI_MODEL=gemini-2.5-flash
+GROQ_MODEL=llama-3.3-70b-versatile
+OPENROUTER_MODEL=anthropic/claude-3.5-sonnet
+```
 
-Part of the NovaTech-26 team project.
+## Documentation
+
+See [ai/README.md](ai/README.md) for complete API reference, schemas, and integration guide.
+
+## Testing
+
+```bash
+# Run all tests
+python -m pytest ai/tests/ -v
+
+# Run integration demo (mocked)
+python ai/integration_demo.py
+```
+
+## License
+
+Internal use only - Skillora Project
+EOF

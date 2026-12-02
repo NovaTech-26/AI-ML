@@ -1,0 +1,41 @@
+"""Skillora Cloud AI Schemas Package."""
+
+from .ai_schemas import (
+    ResumeAnalysisRequest,
+    ResumeAnalysisResponse,
+    JobAnalysisRequest,
+    JobAnalysisResponse,
+    SkillMatchingRequest,
+    SkillMatchingResponse,
+    SkillGapItem,
+    CareerReadinessRequest,
+    CareerReadinessResponse,
+    LearningRoadmapRequest,
+    LearningRoadmapResponse,
+    RoadmapStep,
+    InterviewQuestionsRequest,
+    InterviewQuestionsResponse,
+    InterviewQuestionItem,
+    InterviewEvaluationRequest,
+    InterviewEvaluationResponse,
+)
+
+__all__ = [
+    "ResumeAnalysisRequest",
+    "ResumeAnalysisResponse",
+    "JobAnalysisRequest",
+    "JobAnalysisResponse",
+    "SkillMatchingRequest",
+    "SkillMatchingResponse",
+    "SkillGapItem",
+    "CareerReadinessRequest",
+    "CareerReadinessResponse",
+    "LearningRoadmapRequest",
+    "LearningRoadmapResponse",
+    "RoadmapStep",
+    "InterviewQuestionsRequest",
+    "InterviewQuestionsResponse",
+    "InterviewQuestionItem",
+    "InterviewEvaluationRequest",
+    "InterviewEvaluationResponse",
+]

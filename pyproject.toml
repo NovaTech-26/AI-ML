@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skillora-ai"
+version = "0.1.0"
+description = "Skillora Cloud AI Module - Gemini, Groq, OpenRouter providers"
+readme = "ai/README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.14",
+    "pydantic-settings>=2.5",
+    "python-dotenv>=1.0",
+    "google-genai>=3.6",
+    "groq>=1.7",
+    "httpx>=0.28",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3", "pytest-asyncio>=0.23"]
+
+[project.urls]
+Homepage = "https://github.com/NovaTech-26/AI-ML"
+Repository = "https://github.com/NovaTech-26/AI-ML"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ai*"]
