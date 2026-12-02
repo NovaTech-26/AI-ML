@@ -1,10 +1,10 @@
 import pytest
 from unittest.mock import MagicMock, patch
-from backend.app.ai.exceptions import AuthenticationError, RateLimitError, MalformedResponseError
-from backend.app.ai.providers.groq_provider import GroqProvider
-from backend.app.ai.providers.gemini_provider import GeminiProvider
-from backend.app.ai.providers.openrouter_provider import OpenRouterProvider
-from backend.app.ai.providers.factory import ProviderFactory
+from ai.exceptions import AuthenticationError, RateLimitError, MalformedResponseError
+from ai.providers.groq_provider import GroqProvider
+from ai.providers.gemini_provider import GeminiProvider
+from ai.providers.openrouter_provider import OpenRouterProvider
+from ai.providers.factory import ProviderFactory
 
 def test_groq_provider_missing_key():
     with pytest.raises(AuthenticationError):
@@ -18,7 +18,7 @@ def test_openrouter_provider_missing_key():
     with pytest.raises(AuthenticationError):
         OpenRouterProvider(api_key="")
 
-@patch("backend.app.ai.providers.groq_provider.Groq")
+@patch("ai.providers.groq_provider.Groq")
 def test_groq_success(mock_groq_client_class):
     mock_client = MagicMock()
     mock_response = MagicMock()
@@ -32,7 +32,7 @@ def test_groq_success(mock_groq_client_class):
     res = provider.generate_text("Hello")
     assert res == "Groq test response"
 
-@patch("backend.app.ai.providers.gemini_provider.genai.Client")
+@patch("ai.providers.gemini_provider.genai.Client")
 def test_gemini_success(mock_genai_client_class):
     mock_client = MagicMock()
     mock_response = MagicMock()
@@ -44,7 +44,7 @@ def test_gemini_success(mock_genai_client_class):
     res = provider.generate_text("Hello")
     assert res == "Gemini test response"
 
-@patch("backend.app.ai.providers.openrouter_provider.httpx.Client")
+@patch("ai.providers.openrouter_provider.httpx.Client")
 def test_openrouter_success(mock_httpx_client_class):
     mock_client = MagicMock()
     mock_response = MagicMock()
@@ -63,31 +63,31 @@ def test_provider_factory_invalid():
 
 def test_provider_factory_defaults_to_gemini():
     """Test that factory defaults to Gemini when no provider specified."""
-    with patch("backend.app.ai.providers.factory.ai_settings") as mock_settings:
+    with patch("ai.providers.factory.ai_settings") as mock_settings:
         mock_settings.ai_provider = "gemini"
         mock_settings.gemini_api_key = "test_key"
         mock_settings.gemini_model = "gemini-2.5-flash"
 
-        with patch("backend.app.ai.providers.factory.GeminiProvider") as mock_gemini:
+        with patch("ai.providers.factory.GeminiProvider") as mock_gemini:
             ProviderFactory.get_provider()
             mock_gemini.assert_called_once_with(api_key="test_key", model="gemini-2.5-flash")
 
 def test_provider_factory_groq_explicit():
     """Test that factory creates Groq when explicitly requested."""
-    with patch("backend.app.ai.providers.factory.ai_settings") as mock_settings:
+    with patch("ai.providers.factory.ai_settings") as mock_settings:
         mock_settings.groq_api_key = "test_key"
         mock_settings.groq_model = "llama-3.3-70b-versatile"
 
-        with patch("backend.app.ai.providers.factory.GroqProvider") as mock_groq:
+        with patch("ai.providers.factory.GroqProvider") as mock_groq:
             ProviderFactory.get_provider("groq")
             mock_groq.assert_called_once_with(api_key="test_key", model="llama-3.3-70b-versatile")
 
 def test_provider_factory_openrouter_explicit():
     """Test that factory creates OpenRouter when explicitly requested."""
-    with patch("backend.app.ai.providers.factory.ai_settings") as mock_settings:
+    with patch("ai.providers.factory.ai_settings") as mock_settings:
         mock_settings.openrouter_api_key = "test_key"
         mock_settings.openrouter_model = "anthropic/claude-3.5-sonnet"
 
-        with patch("backend.app.ai.providers.factory.OpenRouterProvider") as mock_or:
+        with patch("ai.providers.factory.OpenRouterProvider") as mock_or:
             ProviderFactory.get_provider("openrouter")
             mock_or.assert_called_once_with(api_key="test_key", model="anthropic/claude-3.5-sonnet")

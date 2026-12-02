@@ -104,3 +104,68 @@ class InterviewEvaluationResponse(BaseModel):
     feedback: str
     strengths: List[str]
     improvements: List[str]
+
+
+# ===== Resume Extraction Schemas (Day 2) =====
+
+class SkillEvidence(BaseModel):
+    """A skill with supporting evidence from the resume."""
+    skill_name: str = Field(..., description="Name of the skill")
+    evidence: Optional[str] = Field(None, description="Supporting text from resume")
+    category: str = Field(default="technical", description="Category: 'technical', 'soft', 'tool', 'technology'")
+
+
+class EducationEntry(BaseModel):
+    """Educational qualification entry."""
+    degree: str = Field(..., description="Degree name (e.g., 'B.Tech in Computer Science')")
+    institution: Optional[str] = Field(None, description="Institution name")
+    graduation_year: Optional[int] = Field(None, description="Year of graduation")
+    details: Optional[str] = Field(None, description="Additional details (honors, GPA, etc.)")
+
+
+class ExperienceEntry(BaseModel):
+    """Work or internship experience entry."""
+    title: str = Field(..., description="Job/internship title")
+    company: str = Field(..., description="Company/organization name")
+    start_date: Optional[str] = Field(None, description="Start date (YYYY-MM or YYYY)")
+    end_date: Optional[str] = Field(None, description="End date (YYYY-MM, YYYY, or 'Present')")
+    is_internship: bool = Field(default=False, description="True if internship, False if full-time")
+    description: Optional[str] = Field(None, description="Role description and achievements")
+    technologies: List[str] = Field(default_factory=list, description="Technologies used")
+
+
+class ProjectEntry(BaseModel):
+    """Project entry."""
+    name: str = Field(..., description="Project name")
+    description: Optional[str] = Field(None, description="Project description")
+    technologies: List[str] = Field(default_factory=list, description="Technologies used")
+    role: Optional[str] = Field(None, description="Candidate's role in project")
+    link: Optional[str] = Field(None, description="Project URL (GitHub, live demo, etc.)")
+
+
+class CertificationEntry(BaseModel):
+    """Certification entry."""
+    name: str = Field(..., description="Certification name")
+    issuer: Optional[str] = Field(None, description="Issuing organization")
+    date_obtained: Optional[str] = Field(None, description="Date obtained (YYYY-MM or YYYY)")
+    expiry_date: Optional[str] = Field(None, description="Expiry date if applicable")
+    credential_id: Optional[str] = Field(None, description="Credential ID or verification URL")
+
+
+class ResumeExtractionRequest(BaseModel):
+    resume_text: str = Field(..., description="Extracted plain text of candidate resume", min_length=1)
+    provider_override: Optional[str] = Field(None, description="Optional provider override (groq, gemini, openrouter)")
+
+
+class ResumeExtractionResponse(BaseModel):
+    """Structured response for resume information extraction."""
+    technical_skills: List[SkillEvidence] = Field(default_factory=list, description="Technical skills with evidence")
+    soft_skills: List[SkillEvidence] = Field(default_factory=list, description="Soft skills with evidence")
+    tools_technologies: List[SkillEvidence] = Field(default_factory=list, description="Tools and technologies with evidence")
+    education: List[EducationEntry] = Field(default_factory=list, description="Educational qualifications")
+    work_experience: List[ExperienceEntry] = Field(default_factory=list, description="Full-time work experience")
+    internships: List[ExperienceEntry] = Field(default_factory=list, description="Internship experience")
+    projects: List[ProjectEntry] = Field(default_factory=list, description="Projects")
+    certifications: List[CertificationEntry] = Field(default_factory=list, description="Certifications")
+    missing_information: List[str] = Field(default_factory=list, description="Clearly missing or unclear information")
+    extraction_notes: Optional[str] = Field(None, description="Notes about extraction quality or limitations")

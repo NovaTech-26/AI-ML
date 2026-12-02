@@ -18,6 +18,14 @@ from .ai_schemas import (
     InterviewQuestionItem,
     InterviewEvaluationRequest,
     InterviewEvaluationResponse,
+    # Day 2 - Resume Extraction
+    SkillEvidence,
+    EducationEntry,
+    ExperienceEntry,
+    ProjectEntry,
+    CertificationEntry,
+    ResumeExtractionRequest,
+    ResumeExtractionResponse,
 )
 
 __all__ = [
@@ -38,4 +46,12 @@ __all__ = [
     "InterviewQuestionItem",
     "InterviewEvaluationRequest",
     "InterviewEvaluationResponse",
+    # Day 2 - Resume Extraction
+    "SkillEvidence",
+    "EducationEntry",
+    "ExperienceEntry",
+    "ProjectEntry",
+    "CertificationEntry",
+    "ResumeExtractionRequest",
+    "ResumeExtractionResponse",
 ]

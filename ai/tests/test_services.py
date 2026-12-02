@@ -1,8 +1,8 @@
 import pytest
 import json
 from unittest.mock import MagicMock, patch
-from backend.app.ai.services.ai_service import AIService
-from backend.app.ai.schemas.ai_schemas import (
+from ai.services.ai_service import AIService
+from ai.schemas.ai_schemas import (
     ResumeAnalysisResponse,
     JobAnalysisResponse,
     SkillMatchingResponse,
@@ -11,7 +11,7 @@ from backend.app.ai.schemas.ai_schemas import (
     InterviewQuestionsResponse,
     InterviewEvaluationResponse,
 )
-from backend.app.ai.exceptions import MalformedResponseError
+from ai.exceptions import MalformedResponseError
 
 
 # ===== Fixtures =====
@@ -25,14 +25,14 @@ def mock_provider():
 @pytest.fixture
 def mock_factory(mock_provider):
     """Patch ProviderFactory.get_provider to return mock_provider."""
-    with patch("backend.app.ai.providers.factory.ProviderFactory.get_provider") as mock_get:
+    with patch("ai.providers.factory.ProviderFactory.get_provider") as mock_get:
         mock_get.return_value = mock_provider
         yield mock_get
 
 
 # ===== analyze_resume Tests =====
 
-@patch("backend.app.ai.providers.factory.ProviderFactory.get_provider")
+@patch("ai.providers.factory.ProviderFactory.get_provider")
 def test_analyze_resume_service(mock_get_provider):
     mock_provider = MagicMock()
     mock_provider.generate_text.return_value = json.dumps({
