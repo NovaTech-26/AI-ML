@@ -10,6 +10,7 @@ from ai.services.ai_service import AIService
 from ai.services.resume_extractor import extract_resume_information
 from ai.services.job_analyzer import analyze_job_description
 from ai.services.skill_matcher import match_resume_to_job
+from ai.services.career_scorer import calculate_career_readiness
 from ai.config import ai_settings
 
 def run_integration_demo():
@@ -472,6 +473,36 @@ TOOLS & TECHNOLOGIES
                 print("\n-> Recommendations:")
                 for r in match_result.recommendations:
                     print(f"    * {r}")
+
+                # ===== DAY 5: Explainable Career Readiness Scoring =====
+                print("\n[12] Testing Day 5: Explainable Career Readiness Scoring (Deterministic)...")
+                career_score = calculate_career_readiness(extraction, job_analysis, match_result)
+
+                print(f"-> Overall Readiness Score: {career_score.overall_score}/100")
+                print(f"-> Technical Skill Score: {career_score.technical_skill_score}/100 (Weight: 40%)")
+                print(f"-> Experience Score: {career_score.experience_score}/100 (Weight: 30%)")
+                print(f"-> Qualification Score: {career_score.qualification_score}/100 (Weight: 20%)")
+
+                print("\n-> Component Breakdown:")
+                for comp in career_score.components:
+                    print(f"    - {comp.name}: {comp.score}/100 (weight: {comp.weight})")
+                    print(f"      Explanation: {comp.explanation}")
+                    for detail in comp.details[:2]:
+                        print(f"        * {detail}")
+
+                print("\n-> Strengths:")
+                for s in career_score.strengths[:5]:
+                    print(f"    + {s}")
+
+                print("\n-> Weaknesses:")
+                for w in career_score.weaknesses[:5]:
+                    print(f"    - {w}")
+
+                print("\n-> Improvement Suggestions:")
+                for sugg in career_score.improvement_suggestions[:5]:
+                    print(f"    * {sugg}")
+
+                print(f"\n-> Disclaimer: {career_score.disclaimer}")
 
                 print("\n=== Integration Demo Completed Successfully! ===")
                 print("Note: All tests used mocked API responses. Configure real API keys in .env for live testing.")
