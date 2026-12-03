@@ -11,6 +11,13 @@ from ai.services.resume_extractor import extract_resume_information
 from ai.services.job_analyzer import analyze_job_description
 from ai.services.skill_matcher import match_resume_to_job
 from ai.services.career_scorer import calculate_career_readiness
+from ai.services.roadmap_generator import generate_learning_roadmap
+from ai.services.interview_service import generate_interview_questions, evaluate_interview_answer
+from ai.schemas.day6_schemas import (
+    LearningRoadmapRequest,
+    InterviewQuestionsRequest,
+    InterviewEvaluationRequest,
+)
 from ai.config import ai_settings
 
 def run_integration_demo():
@@ -504,8 +511,127 @@ TOOLS & TECHNOLOGIES
 
                 print(f"\n-> Disclaimer: {career_score.disclaimer}")
 
+                # ===== DAY 6: Learning Roadmap & Interview Practice =====
+                print("\n[13] Testing Day 6: Learning Roadmap Generation...")
+                with patch("ai.providers.factory.ProviderFactory.get_provider") as mock_factory:
+                    mock_provider = MagicMock()
+                    mock_provider.generate_text.return_value = json.dumps({
+                        "roadmap_steps": [
+                            {
+                                "skill_name": "Kubernetes",
+                                "step_order": 1,
+                                "learning_objective": "Understand Kubernetes architecture and core concepts",
+                                "estimated_duration_hours": 6.0,
+                                "resources": [
+                                    {
+                                        "title": "Kubernetes Official Documentation",
+                                        "url": "https://kubernetes.io/docs/home/",
+                                        "resource_type": "documentation",
+                                        "is_free": True
+                                    }
+                                ],
+                                "status": "pending",
+                                "prerequisites": ["Docker fundamentals"]
+                            }
+                        ]
+                    })
+                    mock_factory.return_value = mock_provider
+                    roadmap_result = generate_learning_roadmap(
+                        LearningRoadmapRequest(
+                            missing_skills=["Kubernetes", "GraphQL"],
+                            partially_matched_skills=["Docker"],
+                            job_title="Senior Backend Engineer",
+                            current_skill_level="intermediate",
+                            provider_override="gemini"
+                        )
+                    )
+
+                print(f"-> Job Title: {roadmap_result.job_title}")
+                print(f"-> Total Skills: {roadmap_result.total_skills}")
+                print(f"-> Total Steps: {roadmap_result.total_steps}")
+                print(f"-> Estimated Hours: {roadmap_result.estimated_total_hours}")
+                print(f"-> Generated At: {roadmap_result.generated_at}")
+                print(f"-> Disclaimer: {roadmap_result.disclaimer[:60]}...")
+                for i, step in enumerate(roadmap_result.roadmap_steps[:2]):
+                    print(f"  Step {step.step_order} ({step.skill_name}): {step.learning_objective[:50]}...")
+                    print(f"    Duration: {step.estimated_duration_hours}h, Resources: {len(step.resources)}")
+
+                print("\n[14] Testing Day 6: Interview Question Generation...")
+                with patch("ai.providers.factory.ProviderFactory.get_provider") as mock_factory:
+                    mock_provider = MagicMock()
+                    mock_provider.generate_text.return_value = json.dumps({
+                        "questions": [
+                            {
+                                "question_id": 1,
+                                "question": "Describe how you would design a scalable rate limiter for a high-traffic API.",
+                                "category": "Technical",
+                                "difficulty": "Hard",
+                                "expected_answer_points": ["Token bucket algorithm", "Redis implementation", "Distributed systems considerations"],
+                                "skill_tags": ["System Design", "Redis"],
+                                "follow_up_hints": ["How would you handle multi-region deployment?"]
+                            }
+                        ]
+                    })
+                    mock_factory.return_value = mock_provider
+                    interview_result = generate_interview_questions(
+                        InterviewQuestionsRequest(
+                            job_title="Senior Backend Engineer",
+                            job_description="We are looking for a Senior Backend Engineer with 5+ years experience in Python, FastAPI, PostgreSQL, Docker, and Kubernetes. Experience with GraphQL and Redis is a plus.",
+                            candidate_skills=["Python", "FastAPI", "PostgreSQL", "Docker"],
+                            missing_skills=["Kubernetes", "GraphQL", "Redis"],
+                            num_questions=3,
+                            categories=["Technical", "Behavioral", "Situational"],
+                            provider_override="gemini"
+                        )
+                    )
+
+                print(f"-> Job Title: {interview_result.job_title}")
+                print(f"-> Total Questions: {interview_result.total_questions}")
+                print(f"-> Categories Covered: {interview_result.categories_covered}")
+                for q in interview_result.questions[:2]:
+                    print(f"  Q{q.question_id}: {q.question[:60]}...")
+                    print(f"    Difficulty: {q.difficulty}, Category: {q.category}")
+
+                print("\n[15] Testing Day 6: Interview Answer Evaluation...")
+                with patch("ai.providers.factory.ProviderFactory.get_provider") as mock_factory:
+                    mock_provider = MagicMock()
+                    mock_provider.generate_text.return_value = json.dumps({
+                        "score": 82.5,
+                        "feedback": "Strong foundational answer. Clear explanation of token bucket with Redis integration.",
+                        "strengths": ["Clear explanation of token bucket", "Mentioned Redis integration"],
+                        "missing_concepts": ["Lua scripts for atomic operations", "Sliding window log"],
+                        "improvement_suggestions": [
+                            "Study Redis Lua scripting for atomic operations",
+                            "Compare token bucket vs sliding window algorithms"
+                        ]
+                    })
+                    mock_factory.return_value = mock_provider
+                    eval_result = evaluate_interview_answer(
+                        InterviewEvaluationRequest(
+                            question="Describe how you would design a scalable rate limiter for a high-traffic API.",
+                            candidate_answer="I would use a token bucket algorithm with Redis. Each client gets a key in Redis with their token count and last refill timestamp. When a request comes in, we check if there are tokens available and decrement. To avoid race conditions, we can use Redis transactions.",
+                            job_title="Senior Backend Engineer",
+                            expected_answer_points=[
+                                "Token bucket or sliding window algorithm",
+                                "Distributed Redis implementation with Lua scripts",
+                                "Handling race conditions",
+                                "Monitoring and alerting"
+                            ],
+                            category="Technical",
+                            provider_override="gemini"
+                        )
+                    )
+
+                print(f"-> Score: {eval_result.score}/100")
+                print(f"-> Feedback length: {len(eval_result.feedback)} chars")
+                print(f"-> Strengths: {len(eval_result.strengths)} items")
+                print(f"-> Missing Concepts: {len(eval_result.missing_concepts)} items")
+                print(f"-> Improvement Suggestions: {len(eval_result.improvement_suggestions)} items")
+                print(f"-> Disclaimer: {eval_result.disclaimer[:60]}...")
+
                 print("\n=== Integration Demo Completed Successfully! ===")
                 print("Note: All tests used mocked API responses. Configure real API keys in .env for live testing.")
+
 
 if __name__ == "__main__":
     run_integration_demo()
