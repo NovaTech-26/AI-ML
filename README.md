@@ -1,78 +1,131 @@
-# Skillora AI/ML Module
+# Skillora AI Module
 
-Cloud AI provider integration for Skillora Career Readiness Platform.
+Cloud AI integration module for Skillora Cloud AI career platform.
 
 ## Overview
 
-This package provides a unified interface for cloud LLM providers:
-- **Google Gemini** (Primary default - `gemini-2.5-flash`)
-- **Groq** (Alternative - `llama-3.3-70b-versatile`)
-- **OpenRouter** (Alternative - `anthropic/claude-3.5-sonnet`)
+The Skillora AI module provides deterministic Python-based career development services:
+- Resume information extraction
+- Job description analysis
+- Skill matching (deterministic, no LLM calls)
+- Career readiness scoring
+- Learning roadmap generation
+- Interview question generation and answer evaluation
 
-## Features
-
-- Zero local LLM dependencies (no Ollama)
-- Common provider interface (`BaseProvider`)
-- Strict error handling (6 custom exception types)
-- No silent fallback - providers must be explicitly configured
-- Comprehensive test suite with mocked responses
-- 7 high-level AI services for resume analysis, job matching, interview prep, etc.
+All AI interactions use cloud providers only (Google Gemini, Groq, OpenRouter). No Ollama or local LLM is used.
 
 ## Installation
 
 ```bash
-pip install git+https://github.com/NovaTech-26/AI-ML.git@v0.1.0
-```
-
-Or for development:
-```bash
-git clone https://github.com/NovaTech-26/AI-ML.git
+# Clone the repository
+git clone <repository-url>
 cd AI-ML
-pip install -e .
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Copy environment configuration
+cp .env.example .env
+# Edit .env with your API keys
+
+# Verify installation
+python3 -c "from ai import extract_resume_information; print('Import OK')"
 ```
 
-## Quick Start
+## API Configuration
+
+Edit `.env` with your cloud AI provider credentials:
+
+```
+AI_PROVIDER=gemini          # or groq or openrouter
+GEMINI_API_KEY=your_key_here
+GROQ_API_KEY=your_key_here
+OPENROUTER_API_KEY=your_key_here
+```
+
+## Public Functions
+
+All functions are synchronous and importable independently:
 
 ```python
-from ai.services.ai_service import AIService
-
-# Uses default provider (Gemini) from AI_PROVIDER=gemini
-result = AIService.analyze_resume(resume_text="...")
-
-# Override per-request
-result = AIService.analyze_resume(resume_text="...", provider_override="groq")
+from ai import (
+    extract_resume_information,
+    analyze_job_description,
+    match_resume_to_job,
+    calculate_career_readiness,
+    generate_learning_roadmap,
+    generate_interview_questions,
+    evaluate_interview_answer
+)
 ```
 
-## Configuration
+### `extract_resume_information(resume_text: str) -> ResumeExtractionResponse`
+Extract structured information from raw resume text.
 
-Create a `.env` file with your API keys:
+### `analyze_job_description(job_text: str) -> JobAnalysisResponse`
+Analyze job description and extract requirements.
 
-```env
-AI_PROVIDER=gemini
-GEMINI_API_KEY=your_gemini_key
-GROQ_API_KEY=your_groq_key          # optional
-OPENROUTER_API_KEY=your_openrouter_key  # optional
+### `match_resume_to_job(resume_data, job_data) -> SkillMatchResponse`
+Match candidate skills to job requirements. Deterministic, evidence-based.
 
-GEMINI_MODEL=gemini-2.5-flash
-GROQ_MODEL=llama-3.3-70b-versatile
-OPENROUTER_MODEL=anthropic/claude-3.5-sonnet
-```
+### `calculate_career_readiness(resume_data, job_data, match_data) -> CareerScoreResponse`
+Calculate deterministic 0-100 career readiness score with component breakdown.
 
-## Documentation
+### `generate_learning_roadmap(match_data, job_data) -> LearningRoadmapResponse`
+Generate step-by-step learning roadmap for missing/partial skills.
 
-See [ai/README.md](ai/README.md) for complete API reference, schemas, and integration guide.
+### `generate_interview_questions(job_data) -> InterviewQuestionsResponse`
+Generate job-specific interview questions.
+
+### `evaluate_interview_answer(question, answer, expected_points, job_title) -> InterviewEvaluationResponse`
+Evaluate candidate answer with estimated score and feedback.
+
+## Dependencies
+
+Cloud AI Providers:
+- **Google Gemini** (default): `google-genai` package
+- **Groq**: `groq` package
+- **OpenRouter**: `httpx` package for REST API
+
+Core:
+- `pydantic>=2.14` for schema validation
+- `pydantic-settings>=2.5` for environment configuration
+- `python-dotenv>=1.0` for `.env` file loading
+
+Development:
+- `pytest>=8.3` for testing
+- `pytest-asyncio>=0.23` for async tests
+
+## Architecture
+
+- **Cloud AI Providers only**: Gemini, Groq, OpenRouter. No local LLM, no Ollama.
+- **Deterministic Python**: Skill matching, career scoring, and roadmap generation are pure Python algorithms.
+- **Evidence-based**: Skills without extracted evidence are treated as gaps (prevents false positives).
+- **Backward compatible**: Days 1-6 implementations preserved.
+
+## Supported Provider Overrides
+
+All services accept optional `provider_override` parameter:
+- `provider_override="gemini"` (default)
+- `provider_override="groq"`
+- `provider_override="openrouter"`
 
 ## Testing
 
 ```bash
-# Run all tests
-python -m pytest ai/tests/ -v
+# Run all unit tests
+python3 -m pytest ai/tests/ -q
 
-# Run integration demo (mocked)
-python ai/integration_demo.py
+# Run integration demo
+python3 ai/integration_demo.py
 ```
 
-## License
+## Roadmap
 
-Internal use only - Skillora Project
-EOF
+- Day 1: Resume Analysis
+- Day 2: Resume Extraction
+- Day 3: Job Description Analysis
+- Day 4: Skill Matching (Deterministic)
+- Day 5: Career Readiness Scoring
+- Day 6: Learning Roadmap + Interview Practice
+- Day 7: Integration & Handover

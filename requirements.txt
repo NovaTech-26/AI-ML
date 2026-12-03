@@ -1,0 +1,12 @@
+# Skillora AI Module Dependencies
+# Cloud AI providers: Gemini, Groq, OpenRouter
+# Deterministic Python scoring and matching engines
+
+pydantic>=2.14
+pydantic-settings>=2.5
+python-dotenv>=1.0
+google-genai>=3.6
+groq>=1.7
+httpx>=0.28
+pytest>=8.3
+pytest-asyncio>=0.23
