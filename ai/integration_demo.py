@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ai.services.ai_service import AIService
 from ai.services.resume_extractor import extract_resume_information
 from ai.services.job_analyzer import analyze_job_description
+from ai.services.skill_matcher import match_resume_to_job
 from ai.config import ai_settings
 
 def run_integration_demo():
@@ -430,6 +431,47 @@ TOOLS & TECHNOLOGIES
                     job_analysis_or = analyze_job_description(job_description_text, provider_override="openrouter")
                     print(f"-> Job Title (OpenRouter): {job_analysis_or.job_title}")
                     print(f"-> Required Skills (OpenRouter): {len(job_analysis_or.required_technical_skills)} extracted")
+
+                # ===== DAY 4: Resume and Job Skill Matching =====
+                print("\n[11] Testing Day 4: Resume-to-Job Skill Matching (Deterministic)...")
+
+                # Use the extraction (Day 2 output) and job_analysis (Day 3 output)
+                # to demonstrate the skill matching engine
+                match_result = match_resume_to_job(extraction, job_analysis)
+
+                print(f"-> Match Score: {match_result.match_score}%")
+                print(f"-> Total Job Skills Evaluated: {match_result.summary.total_job_skills}")
+                print(f"-> Matched: {match_result.summary.matched_skills}")
+                print(f"-> Partially Matched: {match_result.summary.partially_matched_skills}")
+                print(f"-> Missing: {match_result.summary.missing_skills}")
+                print(f"-> Required Matched: {match_result.summary.required_skills_matched}")
+                print(f"-> Required Missing: {match_result.summary.required_skills_missing}")
+                print(f"-> Preferred Matched: {match_result.summary.preferred_skills_matched}")
+                print(f"-> Preferred Missing: {match_result.summary.preferred_skills_missing}")
+
+                print("\n-> Skill Evaluations:")
+                for eval_item in match_result.skill_evaluations:
+                    status_marker = {
+                        "matched": "✓",
+                        "partial": "~",
+                        "missing": "✗"
+                    }.get(eval_item.status, "?")
+                    print(f"    {status_marker} {eval_item.skill_name} [{eval_item.status}] "
+                          f"(priority: {eval_item.priority}, required: {eval_item.is_required})")
+                    if eval_item.evidence:
+                        print(f"       Evidence: {eval_item.evidence}")
+
+                print("\n-> Strengths:")
+                for s in match_result.strengths:
+                    print(f"    + {s}")
+
+                print("\n-> Weaknesses:")
+                for w in match_result.weaknesses:
+                    print(f"    - {w}")
+
+                print("\n-> Recommendations:")
+                for r in match_result.recommendations:
+                    print(f"    * {r}")
 
                 print("\n=== Integration Demo Completed Successfully! ===")
                 print("Note: All tests used mocked API responses. Configure real API keys in .env for live testing.")
